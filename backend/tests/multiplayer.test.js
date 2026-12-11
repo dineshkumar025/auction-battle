@@ -9,7 +9,7 @@ function emitAck(socket, event, payload) {
 }
 
 async function run() {
-  const { server, db } = createAppServer();
+  const { server, io, db } = createAppServer();
   await db.init();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -197,6 +197,8 @@ async function run() {
     console.log('MULTIPLAYER TEST PASSED (4-player auction + race protection + reconnect + 20-player cap)');
   } finally {
     for (const c of clients) c.close();
+    await new Promise((r) => setTimeout(r, 150));
+    io.close();
     await db.close();
     server.close();
   }

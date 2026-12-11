@@ -107,6 +107,7 @@ class Database {
   }
 
   async savePlayer(player) {
+    if (this.closed) return;
     if (this.mode === 'postgres') {
       await this.pool.query(
         `INSERT INTO players (
@@ -341,6 +342,7 @@ class Database {
   }
 
   async close() {
+    this.closed = true;
     if (this.pool) {
       await this.pool.end();
     }

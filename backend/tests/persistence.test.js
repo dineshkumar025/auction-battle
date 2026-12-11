@@ -61,6 +61,8 @@ async function run() {
   assert.strictEqual(soldRes.ok, true);
 
   c1.close();
+  await new Promise((r) => setTimeout(r, 150));
+  s1.io.close();
   await s1.db.close();
   s1.server.close();
 
@@ -92,6 +94,8 @@ async function run() {
   assert.strictEqual(reconnected.room.customCharacters.length, 1);
 
   c2.close();
+  await new Promise((r) => setTimeout(r, 150));
+  s2.io.close();
   await s2.db.close();
   s2.server.close();
 
