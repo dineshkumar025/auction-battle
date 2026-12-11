@@ -12,6 +12,7 @@ dist-check/
 *.orig.*
 web-build/
 mobile/android/
+release-apk/
 backend/data/
 .env
 *.env
