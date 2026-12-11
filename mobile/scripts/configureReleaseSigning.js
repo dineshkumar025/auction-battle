@@ -1,13 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const gradlePath = path.join(__dirname, '..', 'android', 'app', 'build.gradle');
-if (!fs.existsSync(gradlePath)) {
-  console.error('build.gradle not found at:', gradlePath);
+const appGradlePath = path.join(__dirname, '..', 'android', 'app', 'build.gradle');
+if (!fs.existsSync(appGradlePath)) {
+  console.error('app/build.gradle not found at:', appGradlePath);
   process.exit(1);
 }
 
-let content = fs.readFileSync(gradlePath, 'utf8');
+let appGradle = fs.readFileSync(appGradlePath, 'utf8');
 
 const releaseSigningBlock = `
         release {
@@ -18,23 +18,31 @@ const releaseSigningBlock = `
         }
 `;
 
-if (!content.includes('auction-battle-release.keystore')) {
-  content = content.replace(
+if (!appGradle.includes('auction-battle-release.keystore')) {
+  appGradle = appGradle.replace(
     /signingConfigs\s*\{/,
     `signingConfigs {\n${releaseSigningBlock}`
   );
-  // Point release buildType to signingConfigs.release
-  content = content.replace(
+  appGradle = appGradle.replace(
     /(buildTypes\s*\{[\s\S]*?release\s*\{[\s\S]*?)signingConfig\s+signingConfigs\.debug/,
     '$1signingConfig signingConfigs.release'
   );
-  fs.writeFileSync(gradlePath, content, 'utf8');
+  fs.writeFileSync(appGradlePath, appGradle, 'utf8');
   console.log('Configured release signing in android/app/build.gradle');
-} else {
-  console.log('Release signing already configured.');
 }
 
-// Ensure Kotlin 1.9.25 matches Compose Compiler 1.5.15 in Expo SDK 52
+// Pin Kotlin Gradle plugin to ${kotlinVersion} (1.9.25) so Compose Compiler 1.5.15 matches Kotlin 1.9.25
+const rootGradlePath = path.join(__dirname, '..', 'android', 'build.gradle');
+if (fs.existsSync(rootGradlePath)) {
+  let rootGradle = fs.readFileSync(rootGradlePath, 'utf8');
+  rootGradle = rootGradle.replace(
+    /classpath\(['"]org\.jetbrains\.kotlin:kotlin-gradle-plugin['"]\)/g,
+    'classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}")'
+  );
+  fs.writeFileSync(rootGradlePath, rootGradle, 'utf8');
+  console.log('Pinned kotlin-gradle-plugin to ${kotlinVersion} in android/build.gradle');
+}
+
 const propsPath = path.join(__dirname, '..', 'android', 'gradle.properties');
 if (fs.existsSync(propsPath)) {
   let props = fs.readFileSync(propsPath, 'utf8');

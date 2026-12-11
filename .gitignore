@@ -11,6 +11,7 @@ dist-check/
 *.mobileprovision
 *.orig.*
 web-build/
+mobile/android/
 backend/data/
 .env
 *.env
