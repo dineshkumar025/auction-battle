@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { Pool } = require('pg');
+const { buildPgPoolConfig, runMigrations } = require('./migrate');
 
 const LOCAL_DB_DIR = path.join(__dirname, '..', '..', 'data');
 const LOCAL_DB_FILE = path.join(LOCAL_DB_DIR, 'db.json');
@@ -20,16 +21,9 @@ class Database {
 
   async init() {
     if (this.mode === 'postgres') {
-      const useSsl = !String(process.env.DATABASE_URL).includes('localhost') && !String(process.env.DATABASE_URL).includes('127.0.0.1');
-      this.pool = new Pool({
-        connectionString: process.env.DATABASE_URL,
-        ssl: useSsl ? { rejectUnauthorized: false } : false,
-        max: 15,
-        idleTimeoutMillis: 30000
-      });
-      const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-      await this.pool.query(schemaSql);
-      console.log('[DB] Connected to PostgreSQL and verified schema.');
+      this.pool = new Pool(buildPgPoolConfig(process.env.DATABASE_URL));
+      await runMigrations(this.pool);
+      console.log('[DB] Connected to PostgreSQL (Supabase/Cloud) and verified migrations.');
       return;
     }
 

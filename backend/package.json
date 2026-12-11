@@ -5,10 +5,12 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:prod": "node src/db/migrate.js && node src/server.js",
+    "migrate": "node src/db/migrate.js",
     "dev": "node --watch src/server.js",
     "test": "node tests/multiplayer.test.js",
     "test:ranking": "node tests/ranking.test.js",
-    "test:all": "node tests/ranking.test.js && node tests/multiplayer.test.js && node tests/persistence.test.js"
+    "test:all": "node tests/ranking.test.js && node tests/migrations.test.js && node tests/multiplayer.test.js && node tests/persistence.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

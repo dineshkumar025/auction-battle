@@ -1,7 +1,10 @@
 node_modules/
 .expo/
 dist/
+dist-check/
+.tmp-home/
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
@@ -9,5 +12,8 @@ dist/
 *.orig.*
 web-build/
 backend/data/
-backend/.env
+.env
+*.env
+.env.*
+!.env.example
 .DS_Store

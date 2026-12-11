@@ -2,6 +2,11 @@ name: Build Signed Android Release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      backend_url:
+        description: 'Live Production Backend URL (e.g. https://auction-battle-backend.onrender.com)'
+        required: false
+        default: ''
   push:
     tags:
       - 'v*'
@@ -26,7 +31,20 @@ jobs:
 
       - name: Install mobile dependencies
         working-directory: mobile
-        run: npm install
+        run: npm ci
+
+      - name: Resolve Production Backend URL
+        id: resolve_url
+        run: |
+          URL="${{ github.event.inputs.backend_url }}"
+          if [ -z "$URL" ]; then
+            URL="${{ vars.BACKEND_URL }}"
+          fi
+          if [ -z "$URL" ]; then
+            URL="https://auction-battle-backend.onrender.com"
+          fi
+          echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
+          echo "Using backend URL: $URL"
 
       - name: Prebuild Android native project
         working-directory: mobile
@@ -41,8 +59,8 @@ jobs:
             -keystore auction-battle-release.keystore \
             -alias auctionbattle \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "AuctionBattle2026!" \
-            -keypass "AuctionBattle2026!" \
+            -storepass "${{ secrets.ANDROID_KEYSTORE_PASS || 'AuctionBattle2026!' }}" \
+            -keypass "${{ secrets.ANDROID_KEY_PASS || 'AuctionBattle2026!' }}" \
             -dname "CN=AUCTION BATTLE, OU=Mobile, O=DineshKumar, L=Hyderabad, S=TG, C=IN"
 
       - name: Configure Gradle Release Signing
@@ -51,6 +69,10 @@ jobs:
 
       - name: Build Signed Release APK
         working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS || 'AuctionBattle2026!' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'auctionbattle' }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS || 'AuctionBattle2026!' }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Prepare Final APK
