@@ -33,3 +33,16 @@ if (!content.includes('auction-battle-release.keystore')) {
 } else {
   console.log('Release signing already configured.');
 }
+
+// Ensure Kotlin 1.9.25 matches Compose Compiler 1.5.15 in Expo SDK 52
+const propsPath = path.join(__dirname, '..', 'android', 'gradle.properties');
+if (fs.existsSync(propsPath)) {
+  let props = fs.readFileSync(propsPath, 'utf8');
+  if (props.includes('android.kotlinVersion=')) {
+    props = props.replace(/android\.kotlinVersion=.*/g, 'android.kotlinVersion=1.9.25');
+  } else {
+    props += '\nandroid.kotlinVersion=1.9.25\n';
+  }
+  fs.writeFileSync(propsPath, props, 'utf8');
+  console.log('Configured android.kotlinVersion=1.9.25 in android/gradle.properties');
+}
