@@ -1,0 +1,28 @@
+{
+  "name": "auction-battle-backend",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer backend for AUCTION BATTLE Android game",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/multiplayer.test.js",
+    "test:ranking": "node tests/ranking.test.js",
+    "test:all": "node tests/ranking.test.js && node tests/multiplayer.test.js && node tests/persistence.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1",
+    "socket.io": "^4.8.1",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
